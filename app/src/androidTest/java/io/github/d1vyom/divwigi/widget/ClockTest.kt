@@ -1,0 +1,98 @@
+package io.github.d1vyom.divwigi.widget
+
+import android.content.Context
+import android.text.format.DateFormat
+import android.view.View
+import android.view.View.MeasureSpec
+import android.widget.TextClock
+import androidx.test.annotation.UiThreadTest
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.d1vyom.divwigi.R
+import io.github.d1vyom.divwigi.store.Style
+import io.github.d1vyom.divwigi.store.Tint
+import org.junit.Assert.assertEquals
+import java.util.Calendar
+import java.util.TimeZone
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ClockTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    @UiThreadTest
+    @Test fun liveTimeAndResponsiveDetails() {
+        for (preset in 1..5) {
+            for (size in Size.entries) {
+                val views = clockViews(context, Style("c$preset", Tint.MINT, 70, 24), size)
+                val root = views.apply(context, null)
+                val time = root.findViewById<TextClock>(R.id.clock_time)
+                assertEquals(View.VISIBLE, time.visibility)
+                assertNotNull(time.format12Hour)
+                assertNotNull(time.format24Hour)
+                val detail = root.findViewById<View>(R.id.clock_detail)
+                if (preset in 3..5) {
+                    val hideDetail = size == Size.VALUE ||
+                        (size == Size.COMPACT && context.resources.configuration.fontScale > 1.3f)
+                    assertEquals(
+                        if (hideDetail) View.GONE else View.VISIBLE,
+                        detail.visibility,
+                    )
+                }
+            }
+        }
+    }
+
+    @UiThreadTest
+    @Test fun labelOrderTracksEachPreset() {
+        for (preset in 3..5) {
+            val root = clockViews(context, Style("c$preset", Tint.FROST, 70, 24), Size.WIDE)
+                .apply(context, null)
+            val density = context.resources.displayMetrics.density
+            val width = (260 * density).toInt()
+            val height = (140 * density).toInt()
+            root.measure(
+                MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
+            )
+            root.layout(0, 0, width, height)
+            val time = root.findViewById<View>(R.id.clock_time)
+            val detail = root.findViewById<View>(R.id.clock_detail)
+            when (preset) {
+                3 -> assertTrue(detail.top >= time.bottom)
+                4 -> assertTrue(detail.left >= time.right || detail.right <= time.left)
+                5 -> assertTrue(detail.bottom <= time.top)
+            }
+        }
+    }
+
+    @UiThreadTest
+    @Test fun platformClockFormatsMidnightAndUsesTimeZone() {
+        val root = clockViews(context, Style("c1", Tint.FROST, 70, 24), Size.COMPACT)
+            .apply(context, null)
+        val clock = root.findViewById<TextClock>(R.id.clock_time)
+        val midnight = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(2026, Calendar.JANUARY, 1)
+        }
+        assertEquals(
+            DateFormat.format("h:mm", midnight).toString(),
+            DateFormat.format(clock.format12Hour, midnight).toString(),
+        )
+        assertEquals(
+            DateFormat.format("HH:mm", midnight).toString(),
+            DateFormat.format(clock.format24Hour, midnight).toString(),
+        )
+        for (zone in listOf("UTC", "Asia/Kolkata")) {
+            val before = Calendar.getInstance(TimeZone.getTimeZone(zone))
+            clock.timeZone = zone
+            val after = Calendar.getInstance(TimeZone.getTimeZone(zone))
+            val format = if (DateFormat.is24HourFormat(context)) clock.format24Hour else clock.format12Hour
+            val expected = listOf(before, after).map { DateFormat.format(format, it).toString() }
+            assertTrue(clock.text.toString() in expected)
+        }
+    }
+}
