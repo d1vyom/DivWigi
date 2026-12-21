@@ -110,18 +110,22 @@ class ClockTest {
                 val root = views.apply(largeText, null)
                 val width = (widthDp * density).toInt()
                 val height = (heightDp * density).toInt()
+                val time = root.findViewById<TextClock>(R.id.clock_time)
+                time.text = if (preset == 2) "23" else "23:59"
+                val values = if (preset == 2) {
+                    val minutes = root.findViewById<TextClock>(R.id.clock_minutes)
+                    minutes.text = "59"
+                    listOf(time, minutes)
+                } else {
+                    listOf(time)
+                }
                 root.measure(
                     MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
                 )
                 root.layout(0, 0, width, height)
-                val time = root.findViewById<TextClock>(R.id.clock_time)
-                val values = if (preset == 2) {
-                    listOf(time, root.findViewById<TextClock>(R.id.clock_minutes))
-                } else {
-                    listOf(time)
-                }
                 for (value in values) {
+                    assertTrue(value.text.isNotEmpty())
                     assertTrue(value.paint.measureText(value.text.toString()) <= value.width)
                     val metrics = value.paint.fontMetrics
                     assertTrue(metrics.descent - metrics.ascent <= value.height + 1)
