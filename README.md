@@ -2,9 +2,9 @@
 
 A collection of glass-style home screen widgets for Android. Choose a design, adjust its tint and transparency, then place it on your home screen.
 
-**Pre-development · v0.1.0 planned · Android 8.0+ target · [MIT](LICENSE)**
+**In development · v0.1.0 planned · Android 8.0+ target · [MIT](LICENSE)**
 
-This repository currently contains the design and implementation plan. There is no installable APK or Gradle project yet.
+The Android project is under development for the first public release.
 
 [First build](docs/superpowers/plans/2026-12-22-divwigi-v0.1.md) · [Design](docs/superpowers/specs/2026-12-22-divwigi-design.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
@@ -30,6 +30,17 @@ For updates, install the newer official APK over the existing app to retain sett
 
 ## Development
 
-The planned stack is Kotlin, Compose, Android RemoteViews and Preferences DataStore. Start with the [build plan](docs/superpowers/plans/2026-12-22-divwigi-v0.1.md) for the test sequence and the [release checklist](docs/RELEASING.md) for signing and distribution. Build instructions will accompany the Gradle wrapper.
+The app uses Kotlin, Compose, Android RemoteViews and Preferences DataStore. Install JDK 17 and the Android SDK command-line tools. The wrapper pins Gradle 8.13 and the project uses Android Gradle Plugin 8.11.2.
+
+Install the SDK packages with `sdkmanager "platforms;android-36" "build-tools;35.0.0" "platform-tools"`. Accept SDK licenses with `sdkmanager --licenses`, then set `ANDROID_HOME` to the SDK directory or set `sdk.dir` in the untracked `local.properties` file. Set `JAVA_HOME` to the JDK 17 directory.
+
+```sh
+./gradlew testDebugUnitTest lintDebug assembleDebug
+./gradlew connectedDebugAndroidTest
+```
+
+Use `.\gradlew.bat` on Windows. Connect a USB-debugging device or start an API 26 or newer emulator before running connected tests. The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+
+See the [build plan](docs/superpowers/plans/2026-12-22-divwigi-v0.1.md) for the test sequence and the [release checklist](docs/RELEASING.md) for signing and distribution.
 
 Original contributions are welcome under the [MIT license](LICENSE).
