@@ -95,4 +95,39 @@ class ClockTest {
             assertTrue(clock.text.toString() in expected)
         }
     }
+    @UiThreadTest
+    @Test fun narrowAndShortFacesFitAtLargeFontScale() {
+        val config = android.content.res.Configuration(context.resources.configuration)
+        config.fontScale = 2f
+        val largeText = context.createConfigurationContext(config)
+        val density = largeText.resources.displayMetrics.density
+        for ((widthDp, heightDp) in listOf(72 to 130, 130 to 56, 130 to 130)) {
+            for (preset in 1..5) {
+                val views = clockViews(
+                    largeText, Style("c$preset", Tint.FROST, 70, 24),
+                    footprint(widthDp, heightDp), widthDp, heightDp,
+                )
+                val root = views.apply(largeText, null)
+                val width = (widthDp * density).toInt()
+                val height = (heightDp * density).toInt()
+                root.measure(
+                    MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
+                )
+                root.layout(0, 0, width, height)
+                val time = root.findViewById<TextClock>(R.id.clock_time)
+                val values = if (preset == 2) {
+                    listOf(time, root.findViewById<TextClock>(R.id.clock_minutes))
+                } else {
+                    listOf(time)
+                }
+                for (value in values) {
+                    assertTrue(value.paint.measureText(value.text.toString()) <= value.width)
+                    val metrics = value.paint.fontMetrics
+                    assertTrue(metrics.descent - metrics.ascent <= value.height + 1)
+                    assertTrue(value.bottom <= value.parent.let { (it as View).height })
+                }
+            }
+        }
+    }
 }
