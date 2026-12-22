@@ -18,4 +18,5 @@
     <string name="radius">%1$d dp</string>
     <string name="opacity">Surface opacity</string>
     <string name="percent">%1$d%%</string>
+    <string name="check_home">Check your home screen before tapping Add again.</string>
 </resources>

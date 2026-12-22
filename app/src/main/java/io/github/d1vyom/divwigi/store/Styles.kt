@@ -43,11 +43,20 @@ class Styles(private val dataStore: DataStore<Preferences>) {
         )
     }
 
-    suspend fun save(id: Int, style: Style) {
+    private fun encode(style: Style): String {
         val preset = catalog(null).find { it.id == style.preset }?.id.orEmpty()
-        val entry = listOf(SCHEMA, preset, style.tint.name, style.opacity, style.radius).joinToString("|")
-        dataStore.edit { it[widgetKey(id)] = entry }
+        return listOf(SCHEMA, preset, style.tint.name, style.opacity, style.radius).joinToString("|")
     }
+
+    suspend fun save(id: Int, style: Style) {
+        dataStore.edit { it[widgetKey(id)] = encode(style) }
+    }
+
+    suspend fun saveIfAbsent(id: Int, style: Style) {
+        dataStore.edit { if (!it.contains(widgetKey(id))) it[widgetKey(id)] = encode(style) }
+    }
+
+    suspend fun has(id: Int) = dataStore.data.first().contains(widgetKey(id))
 
     suspend fun remove(id: Int) {
         dataStore.edit { it.remove(widgetKey(id)) }
