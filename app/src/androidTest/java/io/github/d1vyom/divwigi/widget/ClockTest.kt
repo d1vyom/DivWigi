@@ -5,9 +5,9 @@ import android.text.format.DateFormat
 import android.view.View
 import android.view.View.MeasureSpec
 import android.widget.TextClock
-import androidx.test.annotation.UiThreadTest
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import io.github.d1vyom.divwigi.R
 import io.github.d1vyom.divwigi.store.Style
 import io.github.d1vyom.divwigi.store.Tint
@@ -23,8 +23,7 @@ import org.junit.runner.RunWith
 class ClockTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
-    @UiThreadTest
-    @Test fun liveTimeAndResponsiveDetails() {
+    @Test fun liveTimeAndResponsiveDetails() = onMainThread {
         for (preset in 1..5) {
             for (size in Size.entries) {
                 val views = clockViews(context, Style("c$preset", Tint.MINT, 70, 24), size)
@@ -46,8 +45,7 @@ class ClockTest {
         }
     }
 
-    @UiThreadTest
-    @Test fun labelOrderTracksEachPreset() {
+    @Test fun labelOrderTracksEachPreset() = onMainThread {
         for (preset in 3..5) {
             val root = clockViews(context, Style("c$preset", Tint.FROST, 70, 24), Size.WIDE)
                 .apply(context, null)
@@ -69,8 +67,7 @@ class ClockTest {
         }
     }
 
-    @UiThreadTest
-    @Test fun platformClockFormatsMidnightAndUsesTimeZone() {
+    @Test fun platformClockFormatsMidnightAndUsesTimeZone() = onMainThread {
         val root = clockViews(context, Style("c1", Tint.FROST, 70, 24), Size.COMPACT)
             .apply(context, null)
         val clock = root.findViewById<TextClock>(R.id.clock_time)
@@ -95,8 +92,7 @@ class ClockTest {
             assertTrue(clock.text.toString() in expected)
         }
     }
-    @UiThreadTest
-    @Test fun narrowAndShortFacesFitAtLargeFontScale() {
+    @Test fun narrowAndShortFacesFitAtLargeFontScale() = onMainThread {
         val config = android.content.res.Configuration(context.resources.configuration)
         config.fontScale = 2f
         val largeText = context.createConfigurationContext(config)
@@ -133,5 +129,12 @@ class ClockTest {
                 }
             }
         }
+    }
+    private fun onMainThread(block: () -> Unit) {
+        var result: Result<Unit>? = null
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            result = runCatching(block)
+        }
+        checkNotNull(result).getOrThrow()
     }
 }
