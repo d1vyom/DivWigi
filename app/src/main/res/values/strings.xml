@@ -19,4 +19,5 @@
     <string name="opacity">Surface opacity</string>
     <string name="percent">%1$d%%</string>
     <string name="check_home">Check your home screen before tapping Add again.</string>
+    <string name="save_failed">Could not finish updating the widget. Try saving again.</string>
 </resources>

@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.*
 import io.github.d1vyom.divwigi.catalog.catalog
 import io.github.d1vyom.divwigi.store.Style
 import io.github.d1vyom.divwigi.store.Tint
+import io.github.d1vyom.divwigi.store.Styles
+import io.github.d1vyom.divwigi.catalog.Family
 import java.time.Instant
 import java.util.UUID
 
@@ -27,6 +29,22 @@ class PinDrafts(private val store: DataStore<Preferences>) {
         var result: Style? = null
         store.edit { result = decode(it.remove(stringPreferencesKey(token)), now) }
         return result
+    }
+
+    suspend fun cancel(token: String) {
+        store.edit { it.remove(stringPreferencesKey(token)) }
+    }
+
+    suspend fun confirm(token: String, now: Instant, family: Family, id: Int, styles: Styles) {
+        store.edit { data ->
+            val key = stringPreferencesKey(token)
+            val draft = decode(data[key], now)
+            if (draft != null && catalog(family).any { it.id == draft.preset }) {
+                // Persist the instance in the separate styles store before retiring its token.
+                styles.saveIfAbsent(id, draft)
+            }
+            data.remove(key)
+        }
     }
 
     private fun decode(entry: String?, now: Instant): Style? {

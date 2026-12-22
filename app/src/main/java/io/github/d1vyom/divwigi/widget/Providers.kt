@@ -6,6 +6,8 @@ import android.appwidget.AppWidgetManager.*
 import android.appwidget.AppWidgetProvider
 import android.content.*
 import android.content.res.Configuration
+import android.os.Build
+import android.os.Bundle
 import android.util.Log
 import io.github.d1vyom.divwigi.R
 import io.github.d1vyom.divwigi.catalog.Family
@@ -51,8 +53,19 @@ abstract class WidgetProvider(private val family: Family) : AppWidgetProvider() 
                 ACTION_APPWIDGET_RESTORED -> {
                     val old = intent.getIntArrayExtra(EXTRA_APPWIDGET_OLD_IDS) ?: return@receiveAsync
                     if (old.size != ids.size) return@receiveAsync
-                    styles.restore(old.zip(ids).toMap())
-                    ids.forEach { render(context, it, family) }
+                    val mapping = old.zip(ids).filter { (source, target) ->
+                        source > 0 && owner(context, target) == family
+                    }.toMap()
+                    styles.restore(mapping)
+                    val manager = AppWidgetManager.getInstance(context)
+                    mapping.values.forEach { target ->
+                        if (Build.VERSION.SDK_INT >= 30) {
+                            manager.updateAppWidgetOptions(target, Bundle().apply {
+                                putBoolean(OPTION_APPWIDGET_RESTORE_COMPLETED, true)
+                            })
+                        }
+                        render(context, target, family)
+                    }
                 }
                 ACTION_APPWIDGET_OPTIONS_CHANGED -> render(context, id, family)
                 ACTION_APPWIDGET_UPDATE -> ids.forEach { render(context, it, family) }

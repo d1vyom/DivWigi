@@ -28,7 +28,7 @@ suspend fun requestPin(context: Context, style: Style): Boolean {
     }
     if (!requested) {
         result.cancel()
-        drafts.consume(token, Instant.now())
+        drafts.cancel(token)
     }
     return requested
 }
@@ -39,10 +39,8 @@ class PinReceiver : BroadcastReceiver() {
         val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
         val family = owner(context, id) ?: return
         receiveAsync {
-            val draft = PinDrafts.get(context).consume(token, Instant.now())
-            if (draft != null && catalog(family).any { it.id == draft.preset } && owner(context, id) == family) {
-                Styles.get(context).saveIfAbsent(id, draft)
-            }
+            if (owner(context, id) != family) return@receiveAsync
+            PinDrafts.get(context).confirm(token, Instant.now(), family, id, Styles.get(context))
             render(context, id, family)
         }
     }
