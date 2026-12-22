@@ -1,6 +1,8 @@
 package io.github.d1vyom.divwigi.store
 
+import androidx.datastore.core.okio.OkioStorage
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.PreferencesSerializer
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -15,6 +17,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -60,9 +64,7 @@ class StylesTest {
     @Test
     fun malformedEntriesKeepUnrelatedInstancesIntact() = runBlocking {
         val job = Job()
-        val data = PreferenceDataStoreFactory.create(scope = CoroutineScope(Dispatchers.IO + job)) {
-            temporary.root.resolve("styles.preferences_pb")
-        }
+        val data = createStorage(job)
         try {
             val store = Styles(data)
             val valid = Style("c3", SKY, 45, 32)
@@ -95,15 +97,20 @@ class StylesTest {
         assertEquals(second, store.read(9, CLOCK))
     }
 
+    private fun createStorage(job: Job) = PreferenceDataStoreFactory.create(
+        storage = OkioStorage(FileSystem.SYSTEM, PreferencesSerializer) {
+            temporary.root.resolve("styles.preferences_pb").toOkioPath()
+        },
+        scope = CoroutineScope(Dispatchers.IO + job),
+    )
+
     private fun withStorageTest(block: suspend (Styles) -> Unit) = runBlocking {
         withStorage(block)
     }
 
     private suspend fun withStorage(block: suspend (Styles) -> Unit) {
         val job = Job()
-        val data = PreferenceDataStoreFactory.create(scope = CoroutineScope(Dispatchers.IO + job)) {
-            temporary.root.resolve("styles.preferences_pb")
-        }
+        val data = createStorage(job)
         try {
             block(Styles(data))
         } finally {
