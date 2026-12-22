@@ -83,13 +83,19 @@ class ClockTest {
             DateFormat.format("HH:mm", midnight).toString(),
             DateFormat.format(clock.format24Hour, midnight).toString(),
         )
-        for (zone in listOf("UTC", "Asia/Kolkata")) {
-            val before = Calendar.getInstance(TimeZone.getTimeZone(zone))
-            clock.timeZone = zone
-            val after = Calendar.getInstance(TimeZone.getTimeZone(zone))
-            val format = if (DateFormat.is24HourFormat(context)) clock.format24Hour else clock.format12Hour
-            val expected = listOf(before, after).map { DateFormat.format(format, it).toString() }
-            assertTrue(clock.text.toString() in expected)
+        clock.onVisibilityAggregated(true)
+        try {
+            for (zone in listOf("UTC", "Asia/Kolkata")) {
+                val before = Calendar.getInstance(TimeZone.getTimeZone(zone))
+                clock.timeZone = zone
+                val after = Calendar.getInstance(TimeZone.getTimeZone(zone))
+                val format = if (DateFormat.is24HourFormat(context)) clock.format24Hour else clock.format12Hour
+                val expected = listOf(before, after).map { DateFormat.format(format, it).toString() }
+                val actual = clock.text.toString()
+                assertTrue("Time in $zone was '$actual', expected one of $expected", actual in expected)
+            }
+        } finally {
+            clock.onVisibilityAggregated(false)
         }
     }
     @Test fun narrowAndShortFacesFitAtLargeFontScale() = onMainThread {
