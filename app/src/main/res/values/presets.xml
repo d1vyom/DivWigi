@@ -1,0 +1,17 @@
+<resources>
+    <string name="preset_centered_time">Centered Time</string>
+    <string name="preset_stacked_time">Stacked Time</string>
+    <string name="preset_time_over_date">Time over Date</string>
+    <string name="preset_time_beside_weekday">Time beside Weekday</string>
+    <string name="preset_date_over_time">Date over Time</string>
+    <string name="preset_day_tile">Day Tile</string>
+    <string name="preset_week_strip">Week Strip</string>
+    <string name="preset_month_grid">Month Grid</string>
+    <string name="preset_weekday_and_date">Weekday and Date</string>
+    <string name="preset_month_progress">Month Progress</string>
+    <string name="preset_battery_ring">Battery Ring</string>
+    <string name="preset_battery_bar">Battery Bar</string>
+    <string name="preset_battery_segments">Battery Segments</string>
+    <string name="preset_battery_cell">Battery Cell</string>
+    <string name="preset_charging_status">Charging Status</string>
+</resources>
