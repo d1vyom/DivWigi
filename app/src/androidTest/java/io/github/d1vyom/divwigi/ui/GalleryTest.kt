@@ -34,7 +34,8 @@ class GalleryTest {
             }
         }
         val grid = rule.onNodeWithTag("grid")
-        val gridWidth = grid.getUnclippedBoundsInRoot().width
+        val bounds = grid.getUnclippedBoundsInRoot()
+        val gridWidth = bounds.right - bounds.left
         for ((key, name) in listOf("c1" to "Centered Time", "c2" to "Stacked Time")) {
             grid.performScrollToKey(key)
             rule.onNode(hasTestTag("preset") and hasText(name)).assertWidthIsEqualTo(gridWidth)
